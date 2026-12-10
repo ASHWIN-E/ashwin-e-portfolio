@@ -907,6 +907,269 @@ body {
 /* Small star sparkle after each section heading label */
 .kicker::after { content: " \2726"; color: var(--accent-2); }
 
+/* ---------- 3D double-door intro (script.js section 14) ---------- */
+/* Immersive opening screen: two fiery doors at the centre swing
+   outward in 3D when "ENTER MY WORLD" is clicked, like a
+   cinematic camera moving through the doorway. */
+.door-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(55% 45% at 18% 18%, rgba(229, 57, 53, 0.28), transparent 65%),
+    radial-gradient(55% 45% at 82% 14%, rgba(255, 87, 34, 0.22), transparent 65%),
+    radial-gradient(70% 55% at 50% 112%, rgba(255, 122, 48, 0.20), transparent 65%),
+    radial-gradient(45% 40% at 50% 45%, rgba(255, 87, 34, 0.18), transparent 65%),
+    radial-gradient(1.5px 1.5px at 14% 30%, rgba(255, 255, 255, 0.85), transparent 100%),
+    radial-gradient(1px 1px at 30% 72%, rgba(255, 213, 79, 0.8), transparent 100%),
+    radial-gradient(1.5px 1.5px at 47% 12%, rgba(255, 255, 255, 0.7), transparent 100%),
+    radial-gradient(1px 1px at 68% 38%, rgba(255, 255, 255, 0.8), transparent 100%),
+    radial-gradient(2px 2px at 84% 68%, rgba(251, 146, 60, 0.7), transparent 100%),
+    radial-gradient(1px 1px at 93% 24%, rgba(255, 255, 255, 0.75), transparent 100%),
+    #02020A;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+  /* Failsafe: if JS somehow never runs, fade out after 45 seconds */
+  animation: doorFailsafe 0.6s ease 45s forwards;
+}
+.door-overlay.open { opacity: 0; visibility: hidden; pointer-events: none; }
+@keyframes doorFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+body.door-locked { overflow: hidden; } /* no scrolling behind the doors */
+
+.door-scene {
+  position: relative;
+  text-align: center;
+  padding: 1.2rem 1rem;
+  transition: transform 0.8s ease, opacity 0.8s ease;
+}
+.door-overlay.open .door-scene { transform: scale(1.55); opacity: 0; } /* camera pushes through */
+
+.door-eyebrow {
+  font-size: clamp(0.78rem, 2.4vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: #FFCC80;
+  text-shadow: 0 0 14px rgba(255, 152, 0, 0.85), 0 0 34px rgba(229, 57, 53, 0.50);
+  margin-bottom: 1.6rem;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.door-glow {
+  position: absolute;
+  inset: -70px;
+  background: radial-gradient(circle, rgba(255, 87, 34, 0.32), transparent 65%);
+  filter: blur(12px);
+  opacity: 0.65;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.door-overlay.opening .door-glow { opacity: 1; transform: scale(1.3); }
+
+/* Door frame holding the two doors */
+.door-frame {
+  position: relative;
+  width: min(560px, 88vw);
+  aspect-ratio: 560 / 460;
+  margin-inline: auto;
+  padding: 12px;
+  background: linear-gradient(180deg, #0B0B1E, #04040C);
+  border: 1px solid rgba(255, 87, 34, 0.50);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(255, 152, 0, 0.18),
+    0 0 45px rgba(229, 57, 53, 0.35),
+    0 30px 80px rgba(0, 0, 0, 0.85);
+}
+.door-way {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1400px; /* depth for the doors' 3D swing */
+}
+
+/* Bright portal behind the doors — revealed as they open */
+.door-portal {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #FFF3C4 20%, #FFD54F 42%, #FF9800 62%, #FF5722 80%, #C62828 100%);
+  transition: transform 1.8s ease, filter 1.8s ease;
+}
+.door-portal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg at 50% 50%,
+    transparent 0deg, rgba(255, 224, 138, 0.35) 24deg, transparent 42deg,
+    transparent 95deg, rgba(255, 167, 38, 0.28) 115deg, transparent 135deg,
+    transparent 200deg, rgba(255, 213, 79, 0.30) 224deg, transparent 248deg,
+    transparent 312deg, rgba(255, 167, 38, 0.25) 332deg, transparent 352deg);
+}
+.door-overlay.opening .door-portal { transform: scale(1.35); filter: brightness(1.45); }
+
+/* The two doors — left hinges on the left, right on the right */
+.door-panel {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.8s cubic-bezier(0.22, 0.75, 0.3, 1);
+  cursor: pointer;
+}
+.door-left { left: 0; transform-origin: left center; }
+.door-right { right: 0; transform-origin: right center; }
+.door-overlay.opening .door-left { transform: rotateY(-108deg); }  /* swings outward, left */
+.door-overlay.opening .door-right { transform: rotateY(108deg); }  /* swings outward, right */
+
+.door-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.door-left .door-face-front {
+  background: linear-gradient(160deg, #0B1026 0%, #050510 60%, #0A0618 100%);
+  border: 2px solid rgba(229, 57, 53, 0.75);
+  border-right: none;
+  box-shadow: inset -18px 0 34px rgba(255, 87, 34, 0.18);
+}
+.door-right .door-face-front {
+  background: linear-gradient(200deg, #160B26 0%, #0A0514 60%, #180A10 100%);
+  border: 2px solid rgba(251, 146, 60, 0.70);
+  border-left: none;
+  box-shadow: inset 18px 0 34px rgba(255, 87, 34, 0.18);
+}
+.door-face-front::before { /* outer neon panel outline */
+  content: "";
+  position: absolute;
+  inset: 16px;
+  pointer-events: none;
+}
+.door-left .door-face-front::before { border: 1px solid rgba(229, 57, 53, 0.55); }
+.door-right .door-face-front::before { border: 1px solid rgba(255, 171, 64, 0.55); }
+.door-face-front::after { /* inner panel outline */
+  content: "";
+  position: absolute;
+  inset: 32px;
+  pointer-events: none;
+}
+.door-left .door-face-front::after { border: 1px solid rgba(255, 87, 34, 0.25); }
+.door-right .door-face-front::after { border: 1px solid rgba(255, 213, 79, 0.28); }
+.door-face-back {
+  transform: rotateY(180deg); /* seen once a door swings past 90° */
+  background: linear-gradient(180deg, #070714, #030308);
+}
+.door-face-back::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid rgba(255, 87, 34, 0.35);
+  pointer-events: none;
+}
+
+/* Ghost letters "A" and "E" near the bottom seam of each door */
+.door-letter {
+  position: absolute;
+  bottom: 14px;
+  font-size: clamp(3rem, 10vw, 4.6rem);
+  font-weight: 800;
+  line-height: 1;
+}
+.letter-left { right: 20px; color: rgba(229, 57, 53, 0.18); -webkit-text-stroke: 2px rgba(255, 87, 34, 0.80); }
+.letter-right { left: 20px; color: rgba(251, 146, 60, 0.16); -webkit-text-stroke: 2px rgba(251, 146, 60, 0.80); }
+
+/* Vertical handles beside the centre seam */
+.door-handle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) translateZ(4px);
+  width: 7px;
+  height: 76px;
+  border-radius: 999px;
+  z-index: 2;
+}
+.handle-left { right: 16px; background: linear-gradient(180deg, #FFE082, #E64A19); box-shadow: 0 0 14px rgba(255, 87, 34, 0.90); }
+.handle-right { left: 16px; background: linear-gradient(180deg, #FDBA74, #EA580C); box-shadow: 0 0 14px rgba(251, 146, 60, 0.85); }
+
+/* Glowing seam where the two doors meet */
+.door-seam {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #FFEB3B, #FF9800, #E53935);
+  box-shadow: 0 0 18px 4px rgba(255, 87, 34, 0.70), 0 0 42px rgba(255, 152, 0, 0.45);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.door-overlay.opening .door-seam { opacity: 0; }
+
+.door-name-big {
+  margin-top: 1.7rem;
+  font-size: clamp(1.9rem, 6vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: 0.20em;
+  background: linear-gradient(90deg, #FFE082, #FFB300, #FF5722, #E53935);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 87, 34, 0.50));
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+/* ENTER MY WORLD button — fire gradient border + glow */
+.door-enter-btn {
+  margin-top: 1.4rem;
+  padding: 1rem 2.3rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#070716, #070716) padding-box,
+    linear-gradient(90deg, #FFD54F, #FF9800, #FF5722, #E53935) border-box;
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  box-shadow: 0 0 28px rgba(255, 87, 34, 0.55);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.45s ease;
+}
+.door-enter-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 44px rgba(255, 87, 34, 0.80);
+}
+/* Heading, name and button fade away as the doors open */
+.door-overlay.opening .door-eyebrow,
+.door-overlay.opening .door-name-big,
+.door-overlay.opening .door-enter-btn { opacity: 0; transform: translateY(10px); pointer-events: none; }
+
+.door-skip {
+  position: absolute;
+  top: 1.2rem; right: 1.4rem;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: var(--transition);
+  z-index: 2;
+}
+.door-skip:hover { color: #FFCC80; border-color: #FF9800; }
+
+@media (max-width: 560px) {
+  .door-frame { aspect-ratio: 4 / 4.6; } /* taller doors on small phones */
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-overlay { display: none; } /* no door animation for reduced-motion users */
+}
+
 /* ---------- Rocket cursor + fire trail (script.js section 12) ---------- */
 /* Native cursor is hidden only when JS adds .rocket-active to <body>,
    so the site still works normally if JavaScript is off. */

@@ -620,3 +620,77 @@ document.getElementById("year").textContent = new Date().getFullYear();
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 })();
+
+/* ============================================================
+   14. 3D DOUBLE-DOOR INTRO
+   Two fiery doors stand at the centre of a dark futuristic
+   screen showing "WELCOME TO MY WORLD" and ASHWIN E.
+   Clicking "ENTER MY WORLD" (or a door) opens both doors
+   outward in 3D (CSS rotateY, 1.8s), light bursts through,
+   and the scene zooms forward like a camera moving through
+   the doorway into the portfolio behind.
+   - Scrolling is locked while the doors are closed.
+   - "Skip intro" fades straight through.
+   - Reduced-motion users never see the door.
+   - If JS is disabled, a <noscript> style hides the overlay.
+   TIMING NOTE: delays below match the CSS transitions
+   (door swing 1.8s; fade/zoom starts at 1050ms, lasts 0.8s).
+   ============================================================ */
+(function initDoorIntro() {
+  var overlay = document.getElementById("door-overlay");
+  if (!overlay) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    overlay.remove(); /* straight to the portfolio */
+    return;
+  }
+
+  var enterBtn = document.getElementById("door-enter-btn");
+  var skipBtn = document.getElementById("door-skip-btn");
+  var panels = [
+    document.getElementById("door-panel-left"),
+    document.getElementById("door-panel-right")
+  ];
+  var opened = false;
+
+  document.body.classList.add("door-locked"); /* prevent scrolling behind the doors */
+  if (enterBtn) enterBtn.focus({ preventScroll: true });
+
+  function removeOverlay(delay) {
+    setTimeout(function () { overlay.remove(); }, delay);
+  }
+
+  /* Cinematic opening: doors swing out, then camera zooms through */
+  function openDoors() {
+    if (opened) return;
+    opened = true;
+    overlay.classList.add("opening"); /* doors swing outward (1.8s in CSS) */
+    setTimeout(function () {
+      overlay.classList.add("open"); /* scene zooms + fades (0.8s in CSS) */
+      document.body.classList.remove("door-locked");
+    }, 1050);
+    removeOverlay(1950);
+  }
+
+  /* Skip: fade straight through without the swing */
+  function skipIntro() {
+    if (opened) return;
+    opened = true;
+    overlay.classList.add("open");
+    document.body.classList.remove("door-locked");
+    removeOverlay(850);
+  }
+
+  if (enterBtn) enterBtn.addEventListener("click", openDoors);
+  if (skipBtn) skipBtn.addEventListener("click", skipIntro);
+  panels.forEach(function (panel) {
+    if (!panel) return;
+    panel.addEventListener("click", openDoors);
+    panel.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openDoors();
+      }
+    });
+  });
+})();

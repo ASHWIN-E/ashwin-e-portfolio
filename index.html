@@ -24,6 +24,36 @@
   <!-- Scroll progress bar (width updated in script.js section 13) -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
+  <!-- 3D DOUBLE-DOOR INTRO: click "ENTER MY WORLD" and both doors
+       swing open outward (script.js section 14). The <noscript>
+       style hides the overlay if JavaScript is disabled. -->
+  <div class="door-overlay" id="door-overlay" role="dialog" aria-modal="true" aria-label="Enter Ashwin E portfolio">
+    <button class="door-skip" id="door-skip-btn" type="button">Skip intro</button>
+    <div class="door-scene">
+      <p class="door-eyebrow">&#10022; Welcome to my world &#10022;</p>
+      <div class="door-glow" aria-hidden="true"></div>
+      <div class="door-frame">
+        <div class="door-way">
+          <div class="door-portal" aria-hidden="true"></div>
+          <div class="door-panel door-left" id="door-panel-left" role="button" tabindex="0" aria-label="Open the doors to enter the portfolio">
+            <div class="door-face door-face-front"><span class="door-letter letter-left" aria-hidden="true">A</span></div>
+            <div class="door-face door-face-back" aria-hidden="true"></div>
+            <span class="door-handle handle-left" aria-hidden="true"></span>
+          </div>
+          <div class="door-panel door-right" id="door-panel-right" role="button" tabindex="0" aria-label="Open the doors to enter the portfolio">
+            <div class="door-face door-face-front"><span class="door-letter letter-right" aria-hidden="true">E</span></div>
+            <div class="door-face door-face-back" aria-hidden="true"></div>
+            <span class="door-handle handle-right" aria-hidden="true"></span>
+          </div>
+          <div class="door-seam" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="door-name-big">ASHWIN E</p>
+      <button class="door-enter-btn" id="door-enter-btn" type="button">ENTER MY WORLD <span aria-hidden="true">&#8594;</span></button>
+    </div>
+  </div>
+  <noscript><style>.door-overlay { display: none !important; }</style></noscript>
+
   <!-- ======================= NAVIGATION ======================= -->
   <header class="site-header" id="site-header">
     <nav class="nav container" aria-label="Main navigation">
